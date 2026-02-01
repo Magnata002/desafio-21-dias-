@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Desafio 21 Dias</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --dark: #2d3436;
+            --light: #f8f9fa;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-left: 4px solid var(--primary);
+        }
+
+        .metric-title {
+            color: #636e72;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #e3fcef;
+            color: #00b894;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 Painel de Análise do Funil</h1>
+            <div class="status-badge status-active">● Sistema Ativo</div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-title">Visitantes Totais</div>
+                <div class="metric-value">1,248</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Completaram o Quiz</div>
+                <div class="metric-value">856</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Taxa de Conversão (Vendas)</div>
+                <div class="metric-value">4.2%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Receita Hoje</div>
+                <div class="metric-value">R$ 1.253,70</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📉 Funil de Retenção (Onde as pessoas param?)</h2>
+            <p style="color: #666; margin-bottom: 20px;">Análise passo a passo da jornada do cliente. Barras mais baixas
+                indicam pontos de fuga.</p>
+            <div class="chart-container">
+                <canvas id="funnelChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💡 Insights Automáticos</h2>
+            <ul style="line-height: 1.6;">
+                <li>⚠️ <strong>Queda no Passo 8 (Comparação):</strong> 15% das usuárias saem nesta etapa. Talvez a copy
+                    "amiga magra" seja muito agressiva para algumas.</li>
+                <li>✅ <strong>Alta Retenção no Quiz:</strong> As perguntas iniciais têm taxa de conclusão de 92%.
+                    Excelente!</li>
+                <li>💰 <strong>Checkout:</strong> 35% das pessoas que chegam na oferta final clicam no botão de compra.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Inicialização do Gráfico
+        const ctx = document.getElementById('funnelChart').getContext('2d');
+
+        // Dados simulados para demonstração do painel
+        const funnelData = {
+            labels: [
+                '1. Landing Page',
+                '2. Sintoma',
+                '3. Inchaço',
+                '4. Barriga',
+                '5. Peso',
+                '6. Energia',
+                '7. Tentativas',
+                '8. Comparação',
+                '9. Objetivo',
+                '10. Compromisso',
+                '11. Apresentação (Heloísa)',
+                '12. Antes/Depois',
+                '13. Prova Social',
+                '14. Oferta'
+            ],
+            datasets: [{
+                label: 'Usuárias Ativas',
+                data: [1248, 1150, 1100, 1080, 1050, 1020, 980, 833, 800, 780, 750, 720, 700, 650],
+                backgroundColor: 'rgba(46, 204, 113, 0.5)',
+                borderColor: 'rgba(46, 204, 113, 1)',
+                borderWidth: 1,
+                fill: true
+            }]
+        };
+
+        const funnelChart = new Chart(ctx, {
+            type: 'bar',
+            data: funnelData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Função para ler dados reais do localStorage (se houver integração real)
+        function loadRealData() {
+            // Lógica futura para conectar com backend
+            console.log("Carregando dados...");
+        }
+    </script>
+
+</body>
+
+</html>
